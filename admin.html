@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Kalistowen Bie</title>
+
+    <!-- Reuse existing resources -->
+    <link rel="stylesheet" href="src/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* Admin Specific Overrides */
+        body {
+            /* Force dark mode appearance or match system preference, 
+               but let's default to a nice gradient background closer to the portfolio */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #0f0f0f;
+            /* Fallback */
+        }
+
+        .admin-wrapper {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Login Screen Centering */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: none;
+            /* Toggled by JS */
+            padding-top: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .dashboard-nav {
+            background: rgba(15, 15, 15, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+            margin-bottom: 3rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .admin-logo span {
+            color: var(--primary-color);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Tabs Styling */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        /* DYNAMIC GRID SYSTEM (Replacing Tables) */
+        .grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Request Card */
+        .request-card {
+            background: rgba(25, 25, 25, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid transparent;
+        }
+
+        .request-card.status-pending {
+            border-left-color: #fbbf24;
+        }
+
+        .request-card.status-approved {
+            border-left-color: #34d399;
+        }
+
+        .request-card.status-rejected {
+            border-left-color: #f87171;
+        }
+
+        .req-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .req-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Project Card */
+        .admin-project-card {
+            background: rgba(30, 30, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .admin-project-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .ap-img-wrapper {
+            height: 180px;
+            width: 100%;
+            position: relative;
+        }
+
+        .ap-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ap-content {
+            padding: 20px;
+        }
+
+        .ap-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 5px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .admin-project-card:hover .ap-actions {
+            opacity: 1;
+        }
+
+        /* --- MODAL IMPROVEMENTS --- */
+        .cv-request-modal {
+            padding: 20px;
+            /* Prevent touching edges */
+            z-index: 9999;
+            /* Ensure on top */
+        }
+
+        .cv-request-container {
+            max-height: 85vh;
+            /* Limit height vs viewport */
+            overflow-y: auto;
+            /* Scroll internally */
+            display: flex;
+            flex-direction: column;
+            background: #1a1a1a !important;
+            /* Override light theme defaults */
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) rgba(255, 255, 255, 0.05);
+        }
+
+        /* Custom Scrollbar */
+        .cv-request-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .cv-request-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .cv-request-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .cv-request-container::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-color);
+        }
+
+        /* Form Tweaks */
+        .cv-request-content h2 {
+            position: sticky;
+            top: 0;
+            background: #1a1a1a;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 0;
+        }
+
+        .cv-request-close {
+            top: 20px;
+            right: 20px;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.5);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-control {
+            font-size: 0.95rem;
+            padding: 10px 14px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: #d1d5db !important;
+        }
+
+        /* Experience Item */
+        .admin-exp-item {
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: flex-start;
+        }
+
+        .admin-exp-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Skill Tag */
+        .admin-skill-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px;
+            transition: all 0.2s;
+        }
+
+        .admin-skill-item:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        /* Common Buttons */
+        .btn-icon-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .btn-edit:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="admin-wrapper">
+
+        <!-- Login Section -->
+        <div id="login-section" class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h2>Admin Portal</h2>
+                    <p style="color: var(--text-light)">Access your portfolio dashboard</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text-light)">Email
+                            Address</label>
+                        <input type="email" id="email" class="form-control" placeholder="admin@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text-light)">Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; justify-content: center; margin-top: 1rem;">
+                        Sign In to Dashboard
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="dashboard-container">
+
+            <!-- Navbar -->
+            <nav class="dashboard-nav">
+                <div class="container nav-content">
+                    <div class="admin-logo">Kalistowen<span>.Admin</span></div>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span style="color: var(--text-light); font-size: 0.9rem;" id="admin-email-display"></span>
+                        <button id="logout-btn" class="btn btn-secondary" style="padding: 8px 20px; font-size: 0.9rem;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container">
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-envelope-open-text"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.8rem; margin: 0;" id="total-requests">0</h3>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Access Requests</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.8rem; margin: 0;" id="total-projects">0</h3>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Projects Live</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.2); color: #a78bfa;">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.8rem; margin: 0;" id="total-experience">0</h3>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Milestones</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <div class="admin-tabs">
+                    <button class="tab-btn active" onclick="switchTab('requests')"><i class="fas fa-inbox"></i>
+                        Requests</button>
+                    <button class="tab-btn" onclick="switchTab('projects')"><i class="fas fa-project-diagram"></i>
+                        Portfolio</button>
+                    <button class="tab-btn" onclick="switchTab('experience')"><i class="fas fa-briefcase"></i>
+                        Experience</button>
+                    <button class="tab-btn" onclick="switchTab('skills')"><i class="fas fa-shapes"></i> Skills</button>
+                </div>
+
+                <!-- 1. REQUESTS TAB -->
+                <div id="requests-tab" class="tab-content active" style="display: block;">
+                    <div class="section-header" style="text-align: left; margin-bottom: 25px;">
+                        <h2>Inbox Requests</h2>
+                        <div class="section-subtitle">Manage who views your CV</div>
+                        <button class="btn btn-secondary" onclick="fetchRequests()" style="margin-top: 10px;">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                    </div>
+
+                    <div id="requests-container" class="grid-view">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 2. PORTFOLIO TAB -->
+                <div id="projects-tab" class="tab-content" style="display: none;">
+                    <div class="section-header"
+                        style="text-align: left; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2>Portfolio Projects</h2>
+                            <div class="section-subtitle">Showcase your best work</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('project-modal')">
+                            <i class="fas fa-plus"></i> Add New Project
+                        </button>
+                    </div>
+
+                    <div id="projects-container" class="grid-view">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 3. EXPERIENCE TAB -->
+                <div id="experience-tab" class="tab-content" style="display: none;">
+                    <div class="section-header"
+                        style="text-align: left; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2>Journey & Milestones</h2>
+                            <div class="section-subtitle">Experience, Education, and Awards</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('experience-modal')">
+                            <i class="fas fa-plus"></i> Add Milestone
+                        </button>
+                    </div>
+
+                    <div id="experience-container" style="max-width: 800px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 4. SKILLS TAB -->
+                <div id="skills-tab" class="tab-content" style="display: none;">
+                    <div class="section-header"
+                        style="text-align: left; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2>Skill Arsenal</h2>
+                            <div class="section-subtitle">Tech stack and tools</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('skill-modal')">
+                            <i class="fas fa-plus"></i> Add Skill
+                        </button>
+                    </div>
+
+                    <div id="skills-container" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add/Edit Project Modal -->
+    <div id="project-modal" class="cv-request-modal">
+        <div class="cv-request-overlay" onclick="closeModal('project-modal')"></div>
+        <div class="cv-request-container" style="max-width: 600px;">
+            <button class="cv-request-close" onclick="closeModal('project-modal')">&times;</button>
+            <div class="cv-request-content">
+                <h2 id="project-modal-title">Add New Project</h2>
+                <form id="project-form">
+                    <input type="hidden" id="project-id">
+
+                    <!-- Row 1: Title & Category -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Project Title</label>
+                            <input type="text" id="p-title" class="form-control" placeholder="Project Name" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Category</label>
+                            <select id="p-category" class="form-control" required
+                                style="background: rgba(255, 255, 255, 0.05); color: white;">
+                                <option value="Development">Development</option>
+                                <option value="UI/UX Design">UI/UX Design</option>
+                                <option value="Cybersecurity">Cybersecurity</option>
+                                <option value="Certificate">Certificate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Image Upload (Simplified) -->
+                    <div class="form-group">
+                        <label>Cover Image (Required)</label>
+                        <div
+                            style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1); text-align: center;">
+                            <!-- Preview -->
+                            <div id="p-image-preview-container" style="margin-bottom: 10px; display: none;">
+                                <img id="p-image-preview" src=""
+                                    style="max-height: 150px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                            </div>
+
+                            <!-- Inputs -->
+                            <input type="file" id="p-image-file" class="form-control" accept="image/*,.pdf"
+                                style="margin-bottom: 10px;">
+                            <input type="text" id="p-image" class="form-control" placeholder="OR Paste Image URL"
+                                style="font-size: 0.9rem;">
+                        </div>
+                    </div>
+
+                    <!-- Row 2b: Documentation Gallery -->
+                    <div class="form-group" id="gallery-upload-section">
+                        <label>Documentation Gallery (Optional)</label>
+                        <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 5px;">
+                            Select multiple images for the project slider (Dev, UI/UX, Security).
+                        </p>
+                        <div
+                            style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1); text-align: center;">
+
+                            <!-- Gallery Preview -->
+                            <div id="p-gallery-preview-container"
+                                style="margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; min-height: 10px;">
+                                <!-- Valid previews injected here -->
+                            </div>
+
+                            <input type="file" id="p-gallery-files" class="form-control" accept="image/*" multiple
+                                style="margin-bottom: 10px;">
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Descriptions -->
+                    <div class="form-group">
+                        <label>Short Description (For Card)</label>
+                        <input type="text" id="p-short-desc" class="form-control"
+                            placeholder="Summarize in 1-2 sentences...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Details (For Modal)</label>
+                        <textarea id="p-full-desc" class="form-control" rows="3"
+                            placeholder="Tell the story of this project..."></textarea>
+                    </div>
+
+                    <!-- Row 4: Tech & Links -->
+                    <div class="form-group">
+                        <label>Technologies Used</label>
+                        <input type="text" id="p-tech" class="form-control" placeholder="e.g. React, Node.js, Firebase">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label><i class="fab fa-github"></i> Repository</label>
+                            <input type="text" id="p-github" class="form-control" placeholder="GitHub URL">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-external-link-alt"></i> Live Demo</label>
+                            <input type="text" id="p-demo" class="form-control" placeholder="Website URL">
+                        </div>
+                    </div>
+
+                    <!-- Hidden/Removed Fields Logic: We still need to pass values or handle removals in JS if strict, 
+                         but for "Simplicity" we just hide them.
+                         We will handle defaults in admin.js if these IDs are missing. -->
+                    <input type="hidden" id="p-layout" value="standard">
+                    <input type="hidden" id="p-date" value="">
+                    <input type="hidden" id="p-client" value="">
+                    <input type="hidden" id="p-features" value="">
+                    <!-- Optional: removed for simplicity or keep? User requested simple. Let's keep it simple. -->
+
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; margin-top: 10px; padding: 12px;">Save Project</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Experience Modal -->
+    <div id="experience-modal" class="cv-request-modal">
+        <div class="cv-request-overlay" onclick="closeModal('experience-modal')"></div>
+        <div class="cv-request-container" style="max-width: 600px;">
+            <button class="cv-request-close" onclick="closeModal('experience-modal')">&times;</button>
+            <div class="cv-request-content">
+                <h2 id="exp-modal-title">Add Experience</h2>
+                <form id="experience-form">
+                    <input type="hidden" id="exp-id">
+                    <div class="form-group">
+                        <label>Role / Degree</label>
+                        <input type="text" id="e-title" class="form-control" placeholder="e.g. Frontend Developer"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company / School</label>
+                        <input type="text" id="e-company" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Period</label>
+                        <input type="text" id="e-period" class="form-control" placeholder="2024 - Present" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="e-desc" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="e-type" class="form-control"
+                            style="background: rgba(255, 255, 255, 0.05); color: white;">
+                            <option value="work">Work Experience</option>
+                            <option value="education">Education</option>
+                            <option value="volunteer">Volunteer/Org</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%">Save Experience</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Skill Modal -->
+    <div id="skill-modal" class="cv-request-modal">
+        <div class="cv-request-overlay" onclick="closeModal('skill-modal')"></div>
+        <div class="cv-request-container" style="max-width: 500px;">
+            <button class="cv-request-close" onclick="closeModal('skill-modal')">&times;</button>
+            <div class="cv-request-content">
+                <h2 id="skill-modal-title">Add Skill</h2>
+                <form id="skill-form">
+                    <input type="hidden" id="skill-id">
+
+                    <div class="form-group">
+                        <label>Skill Name</label>
+                        <input type="text" id="s-name" class="form-control" placeholder="e.g. React, Figma, Wireshark"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="s-category" class="form-control" required
+                            style="background: rgba(255, 255, 255, 0.05); color: white;">
+                            <option value="Web Development">Web Development</option>
+                            <option value="Design Tools">Design Tools</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Icon Source</label>
+                        <select id="s-icon-type" class="form-control" onchange="toggleIconInput()"
+                            style="background: rgba(255, 255, 255, 0.05); color: white;">
+                            <option value="icon">Class Name (Devicon / FontAwesome)</option>
+                            <option value="image">Image Mode (Upload / URL)</option>
+                        </select>
+                    </div>
+
+                    <!-- Icon Class Input -->
+                    <div class="form-group" id="icon-input-group">
+                        <label>Icon Class <small>(e.g. devicon-react-original, fas fa-code)</small></label>
+                        <input type="text" id="s-icon-class" class="form-control" placeholder="devicon-html5-plain">
+                    </div>
+
+                    <!-- Image Input -->
+                    <div class="form-group" id="image-input-group" style="display:none;">
+                        <label>Skill Image</label>
+
+                        <!-- Preview -->
+                        <div id="s-image-preview-container"
+                            style="margin-bottom: 10px; display: none; text-align: center;">
+                            <img id="s-image-preview" src="" alt="Skill Preview"
+                                style="width: 60px; height: 60px; object-fit: contain;">
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-bottom:10px;">
+                            <input type="file" id="s-image-file" class="form-control" accept="image/*"
+                                style="padding: 5px;">
+                        </div>
+                        <input type="text" id="s-image-url" class="form-control" placeholder="OR Paste Image URL"
+                            style="margin-top:5px;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%">Save Skill</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config/config.js"></script>
+    <script src="src/particles.js"></script>
+    <script src="admin/admin.js"></script>
+
+    <!-- Fix for dashboard visibility to prevent flash -->
+    <script>
+        // Simple logic to ensure particles load
+        window.addEventListener('load', () => {
+            if (typeof particlesJS !== 'undefined') {
+                /* particlesJS.load(@dom-id, @path-json, @callback (optional)); */
+                // We'll reuse the logic from main script or just init a default one
+                // Since user didn't provide particles config json path, we assume script.js or particles.js has logic
+                // For now, let's just let particles.js run if it auto-runs, or leave it be.
+            }
+        });
+    </script>
+</body>
+
+</html>

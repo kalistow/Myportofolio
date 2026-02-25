@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Portfolio Kalistowen Bie - Mahasiswa Teknologi Informasi spesialisasi Cybersecurity, Desain Grafis, dan Fotografi">
+    <meta name="keywords"
+        content="Kalistowen Bie, portfolio, cybersecurity, graphic design, photography, web development, TI, mahasiswa teknologi informasi">
+    <meta name="author" content="Kalistowen Bie">
+    <title>Kalistowen Bie | Portfolio</title>
+
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="src/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/devicon.min.css">
+
+    <!-- Prefetch critical resources -->
+    <link rel="prefetch" href="src/script.js">
+</head>
+
+<body>
+    <!-- Header dengan navigasi -->
+    <header class="header">
+        <div class="container">
+            <a href="#home" class="logo">Kalistowen B.</a>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#skills" class="nav-link">Skills</a></li>
+                    <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
+                    <li><a href="#experience" class="nav-link">Experience</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="hamburger" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <canvas id="particles-canvas"></canvas>
+            <div class="hero-content">
+                <!-- Teks Kiri -->
+                <div class="hero-text">
+                    <h1>Hi, I'm <span class="highlight">Kalistowen Bie</span></h1>
+                    <p>A passionate <span class="typed-text">Web Developer</span><span class="cursor">|</span></p>
+                    <p class="subtitle">Mahasiswa Teknologi Informasi</p>
+                    <div class="hero-btns">
+                        <a href="#portfolio" class="btn btn-primary">View My Work</a>
+                        <button id="download-cv-btn" class="btn btn-secondary">Download CV</button>
+                    </div>
+                </div>
+                <!-- Foto Kanan -->
+                <div class="hero-image">
+                    <div class="profile-circle">
+                        <img src="assets/images/profile/myprofilfto.jpeg" alt="Kalistowen Bie - Profile Photo"
+                            class="profile-image" loading="eager">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="section-header">
+                <h2>About Me</h2>
+                <div class="section-subtitle">Get to know me better</div>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>
+                        Saya adalah mahasiswa Teknologi Informasi yang penuh semangat, kreatif, dan memiliki rasa ingin
+                        tahu tinggi terhadap dunia digital. Ketertarikan saya pada <strong>Cybersecurity</strong>,
+                        <strong>Desain Grafis</strong>, dan <strong>Fotografi</strong> mendorong saya untuk terus
+                        belajar dan berkembang, serta menciptakan solusi yang tidak hanya aman secara teknologi, tetapi
+                        juga estetis dan fungsional.
+                    </p>
+                    <div class="quote">
+                        <p>"Saya memilih orang malas untuk mengerjakan tugas sulit. Karena orang malas akan menemukan
+                            cara termudah untuk menyelesaikannya."</p>
+                        <p class="author">— <strong>Bill Gates</strong></p>
+                    </div>
+                </div>
+                <div class="about-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                        <div class="stat-number" id="count-projects" data-target="0">0</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-certificate"></i></div>
+                        <div class="stat-number" id="count-certificates" data-target="0">0</div>
+                        <div class="stat-label">Certificates</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fas fa-code"></i></div>
+                        <div class="stat-number" id="count-skills" data-target="0">0</div>
+                        <div class="stat-label">Skills</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="skills">
+        <div class="container">
+            <div class="section-header">
+                <h2>My Skills</h2>
+                <div class="section-subtitle">Technologies I've been working with</div>
+            </div>
+            <div class="skills-container" id="skills-container">
+                <div style="text-align:center; padding: 2rem; color: var(--text-light); width: 100%;">Loading skills...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="portfolio">
+        <div class="container">
+            <div class="section-header">
+                <h2>My Portfolio</h2>
+                <div class="section-subtitle">Some of my recent works</div>
+            </div>
+            <div class="portfolio-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="Development">Development</button>
+                <button class="filter-btn" data-filter="UI/UX-Design">UI/UX</button>
+                <button class="filter-btn" data-filter="Cybersecurity">Security</button>
+                <button class="filter-btn" data-filter="Certificate">Certificates</button>
+            </div>
+
+            <!-- Swiper Container for 2-Row Layout -->
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper" id="portfolio-wrapper">
+                    <!-- Dynamic Slides injected here -->
+                    <div class="swiper-slide loading-slide">
+                        <div style="width:100%; text-align:center; padding: 2rem; color: var(--text-light);">
+                            Loading projects...
+                        </div>
+                    </div>
+                </div>
+                <!-- Navigation -->
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-pagination"></div>
+            </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="experience">
+        <div class="container">
+            <div class="section-header">
+                <h2>Experience &amp; Education</h2>
+                <div class="section-subtitle">My journey so far</div>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="exp-tabs">
+                <button class="exp-tab-btn active" data-tab="work">
+                    <i class="fas fa-briefcase"></i> Work Experience
+                </button>
+                <button class="exp-tab-btn" data-tab="education">
+                    <i class="fas fa-graduation-cap"></i> Education
+                </button>
+            </div>
+
+            <div class="experience-content">
+                <!-- Work Tab — Accordion -->
+                <div class="exp-tab-panel active" id="exp-panel-work">
+                    <div class="exp-scroll-wrap" id="wrap-work">
+                        <div class="exp-scroll-container" id="scroll-work">
+                            <div class="exp-accordion" id="experience-work">
+                                <div class="acc-empty">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="exp-scroll-badge" id="badge-work">
+                            <i class="fas fa-chevron-down"></i> Scroll untuk lihat lebih
+                        </div>
+                    </div>
+                </div>
+                <!-- Education Tab — Accordion -->
+                <div class="exp-tab-panel" id="exp-panel-education">
+                    <div class="exp-scroll-wrap" id="wrap-edu">
+                        <div class="exp-scroll-container" id="scroll-edu">
+                            <div class="exp-accordion" id="experience-edu">
+                                <div class="acc-empty">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="exp-scroll-badge" id="badge-edu">
+                            <i class="fas fa-chevron-down"></i> Scroll untuk lihat lebih
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Get In Touch</h2>
+                <div class="section-subtitle">Let's work together</div>
+            </div>
+
+            <div class="contact-grid">
+
+                <!-- LEFT: Contact Info Card -->
+                <div class="contact-card">
+                    <div class="contact-card-header">
+                        <div class="contact-card-icon-wrap">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div>
+                            <h3 class="contact-card-title">Contact Info</h3>
+                            <p class="contact-card-sub">Feel free to reach out anytime</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-card-items">
+                        <div class="cinfo-item">
+                            <div class="cinfo-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="cinfo-body">
+                                <span class="cinfo-label">Email</span>
+                                <span class="cinfo-value">kalistowenb@gmail.com</span>
+                            </div>
+                        </div>
+                        <div class="cinfo-item">
+                            <div class="cinfo-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="cinfo-body">
+                                <span class="cinfo-label">Location</span>
+                                <span class="cinfo-value">Banjarmasin, Indonesia</span>
+                            </div>
+                        </div>
+                        <div class="cinfo-item">
+                            <div class="cinfo-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="cinfo-body">
+                                <span class="cinfo-label">Phone</span>
+                                <span class="cinfo-value">+62 812-3456-7890</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Social Media Card -->
+                <div class="contact-card">
+                    <div class="contact-card-header">
+                        <div class="contact-card-icon-wrap"
+                            style="background: linear-gradient(135deg, #e1306c, #833ab4);">
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                        <div>
+                            <h3 class="contact-card-title">Connect With Me</h3>
+                            <p class="contact-card-sub">Follow me on social media</p>
+                        </div>
+                    </div>
+
+                    <div class="social-rows">
+                        <a href="https://www.instagram.com/kalistwn_b?igsh=NmpuempndXZ6OGs3" target="_blank"
+                            rel="noopener noreferrer" class="social-row instagram" aria-label="Instagram">
+                            <div class="social-row-icon"><i class="fab fa-instagram"></i></div>
+                            <div class="social-row-info">
+                                <span class="social-row-name">Instagram</span>
+                                <span class="social-row-handle">@kalistwn_b</span>
+                            </div>
+                            <i class="fas fa-arrow-right social-row-arrow"></i>
+                        </a>
+
+                        <a href="https://www.linkedin.com/in/kalistowen-b-5575a2302" target="_blank"
+                            rel="noopener noreferrer" class="social-row linkedin" aria-label="LinkedIn">
+                            <div class="social-row-icon"><i class="fab fa-linkedin-in"></i></div>
+                            <div class="social-row-info">
+                                <span class="social-row-name">LinkedIn</span>
+                                <span class="social-row-handle">Kalistowen B.</span>
+                            </div>
+                            <i class="fas fa-arrow-right social-row-arrow"></i>
+                        </a>
+
+                        <a href="https://github.com/kalistow" target="_blank" rel="noopener noreferrer"
+                            class="social-row github" aria-label="GitHub">
+                            <div class="social-row-icon"><i class="fab fa-github"></i></div>
+                            <div class="social-row-info">
+                                <span class="social-row-name">GitHub</span>
+                                <span class="social-row-handle">@kalistow</span>
+                            </div>
+                            <i class="fas fa-arrow-right social-row-arrow"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p><a href="admin.html" style="color: inherit; text-decoration: none; cursor: default;">&copy;</a> 2025
+                Kalistowen Bie | Mahasiswa TI</p>
+        </div>
+    </footer>
+
+    <!-- Project Detail Modal -->
+    <div class="project-detail-modal" id="project-detail-modal">
+        <div class="project-detail-overlay"></div>
+        <div class="project-detail-container">
+            <button class="project-detail-close" id="project-detail-close">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="project-detail-content">
+                <div class="project-detail-header">
+                    <span class="project-category-badge" id="project-category"></span>
+                    <h2 id="project-title"></h2>
+                    <p class="project-short-desc" id="project-short-desc"></p>
+                </div>
+
+                <div class="project-detail-image">
+                    <img id="project-image" src="" alt="">
+                </div>
+
+                <div class="project-detail-body">
+                    <div class="project-section">
+                        <h3><i class="fas fa-info-circle"></i> Tentang Project</h3>
+                        <p id="project-full-desc"></p>
+                    </div>
+
+                    <div class="project-section">
+                        <h3><i class="fas fa-code"></i> Tech Stack</h3>
+                        <div class="project-tech-grid" id="project-tech-stack"></div>
+                    </div>
+
+                    <div class="project-section">
+                        <h3><i class="fas fa-list-check"></i> Fitur Utama</h3>
+                        <ul class="project-features" id="project-features"></ul>
+                    </div>
+
+                    <div class="project-section" id="project-links-section" style="display: none;">
+                        <h3><i class="fas fa-link"></i> Links</h3>
+                        <div class="project-links">
+                            <a href="#" id="project-github-link" target="_blank" class="project-link">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                            <a href="#" id="project-live-link" target="_blank" class="project-link">
+                                <i class="fas fa-external-link-alt"></i> Live Demo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Profil -->
+    <div class="profile-modal" id="profile-modal">
+        <div class="profile-modal-content">
+            <span class="profile-modal-close" id="profile-modal-close">&times;</span>
+            <div class="profile-modal-body">
+                <img src="assets/images/profile/myprofilfto.jpeg" alt="Kalistowen Bie - Profile Picture"
+                    class="profile-modal-image">
+            </div>
+        </div>
+    </div>
+
+    <!-- CV Request Modal -->
+    <div class="cv-request-modal" id="cv-request-modal">
+        <div class="cv-request-overlay"></div>
+        <div class="cv-request-container">
+            <button class="cv-request-close" id="cv-request-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="cv-request-content">
+                <h2>Request Access to CV</h2>
+                <p>Please fill out this form to request access to my Curriculum Vitae.</p>
+                <form id="cv-request-form">
+                    <div class="form-group">
+                        <label for="cv-name">Full Name</label>
+                        <input type="text" id="cv-name" name="name" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="cv-email">Email Address</label>
+                        <input type="email" id="cv-email" name="email" required placeholder="Your Email">
+                    </div>
+                    <div class="form-group">
+                        <label for="cv-company">Company / Organization (Optional)</label>
+                        <input type="text" id="cv-company" name="company" placeholder="Your Company">
+                    </div>
+                    <div class="form-group">
+                        <label for="cv-message">Message / Purpose</label>
+                        <textarea id="cv-message" name="message" rows="4"
+                            placeholder="Briefly explain why you need access..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox -->
+    <div class="image-lightbox" id="image-lightbox">
+        <button class="lightbox-close" id="lightbox-close">×</button>
+        <div class="lightbox-controls">
+            <button class="zoom-out" id="zoom-out" title="Zoom Out">-</button>
+            <span class="zoom-level" id="zoom-level">100%</span>
+            <button class="zoom-in" id="zoom-in" title="Zoom In">+</button>
+        </div>
+        <div class="lightbox-container" id="lightbox-container">
+            <img class="lightbox-image" id="lightbox-image" src="" alt="">
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config/config.js"></script>
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script src="src/script.js"></script>
+    <script src="src/particles.js"></script>
+</body>
+
+</html>

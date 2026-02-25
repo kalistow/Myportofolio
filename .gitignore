@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/settings.json
+*.suo
+*.user
+
+# Logs
+*.log
+debug.log
+
+# Build/dist output (not used here, but good practice)
+dist/
+node_modules/
+
+# Environment & secrets (jangan di-commit!)
+# config/config.js sudah menggunakan anon key yang aman untuk public,
+# tapi jika kamu pindah ke env variable, tambahkan .env di sini:
+.env
+.env.local
+.env.production
