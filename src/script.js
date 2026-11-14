@@ -1,6 +1,86 @@
 
 // DOM Content Loaded
 document.addEventListener('DOMContentLoaded', function () {
+    // Opening Animation: Retro-IT System Boot Preloader
+    const preloader = document.getElementById('intro-preloader');
+    if (preloader && !preloader.classList.contains('is-complete')) {
+        const barFill = document.getElementById('preloader-bar-fill');
+        const percentEl = document.getElementById('preloader-percent');
+        const statusEl = document.getElementById('preloader-status-text');
+        const skipBtn = document.getElementById('preloader-skip');
+        const logLines = preloader.querySelectorAll('.preloader-log-line');
+
+        let preloaderFinished = false;
+        const duration = 1600;
+        const startTime = performance.now();
+
+        function finishPreloader() {
+            if (preloaderFinished) return;
+            preloaderFinished = true;
+            if (window.__preloaderFailsafe) {
+                clearTimeout(window.__preloaderFailsafe);
+            }
+            document.removeEventListener('keydown', onPreloaderEsc);
+
+            if (barFill) barFill.style.width = '100%';
+            if (percentEl) percentEl.textContent = '100%';
+            if (statusEl) statusEl.textContent = 'BOOT_COMPLETE // READY';
+            logLines.forEach(line => line.classList.add('is-visible'));
+
+            document.body.classList.remove('preloader-lock');
+            document.body.classList.add('preloader-done');
+            preloader.classList.add('is-complete');
+
+            setTimeout(() => {
+                preloader.style.display = 'none';
+                preloader.setAttribute('aria-hidden', 'true');
+            }, 1750);
+        }
+
+        function onPreloaderEsc(e) {
+            if (e.key === 'Escape') {
+                finishPreloader();
+            }
+        }
+
+        if (skipBtn) {
+            skipBtn.addEventListener('click', finishPreloader);
+        }
+        document.addEventListener('keydown', onPreloaderEsc);
+
+        function animateBootProgress(now) {
+            if (preloaderFinished) return;
+            const elapsed = now - startTime;
+            const rawProgress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - rawProgress, 3);
+            const pct = Math.min(100, Math.round(eased * 100));
+
+            if (barFill) barFill.style.width = pct + '%';
+            if (percentEl) percentEl.textContent = String(pct).padStart(2, '0') + '%';
+
+            if (pct >= 28 && logLines[1]) logLines[1].classList.add('is-visible');
+            if (pct >= 62 && logLines[2]) logLines[2].classList.add('is-visible');
+            if (pct >= 94) {
+                if (logLines[3]) logLines[3].classList.add('is-visible');
+                if (statusEl) statusEl.textContent = 'BOOT_COMPLETE // READY';
+            }
+
+            if (rawProgress < 1) {
+                requestAnimationFrame(animateBootProgress);
+            } else {
+                setTimeout(finishPreloader, 320);
+            }
+        }
+
+        requestAnimationFrame(animateBootProgress);
+    } else {
+        if (window.__preloaderFailsafe) {
+            clearTimeout(window.__preloaderFailsafe);
+        }
+        document.body.classList.remove('preloader-lock');
+        document.body.classList.add('preloader-done');
+    }
+
     // Toggle theme
     const themeToggle = document.getElementById('theme-toggle');
     const body = document.body;
@@ -59,52 +139,95 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }, { passive: true });
 
-    // Close mobile menu when clicking on a link
+    // Navigation (Desktop links & Mobile Bottom Tab Bar)
     const navLinks = document.querySelectorAll('.nav-link');
+    const bottomTabItems = document.querySelectorAll('.bottom-tab-item');
+
+    function setActiveNavigation(targetId) {
+        if (!targetId) return;
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href === `#${targetId}`) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+
+        bottomTabItems.forEach(tab => {
+            const href = tab.getAttribute('href');
+            const dataTab = tab.getAttribute('data-tab');
+            if (href === `#${targetId}` || dataTab === targetId) {
+                tab.classList.add('active');
+            } else {
+                tab.classList.remove('active');
+            }
+        });
+    }
+
+    function scrollToSection(targetId) {
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) {
+            const headerOffset = window.innerWidth <= 768 ? 64 : 80;
+            const elementPosition = targetSection.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+            setActiveNavigation(targetId);
+        }
+    }
+
+    // Desktop nav link clicks
     navLinks.forEach(link => {
-        link.addEventListener('click', () => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            scrollToSection(targetId);
             if (navList) navList.classList.remove('active');
             if (hamburger) hamburger.classList.remove('active');
         });
     });
 
-    // Smooth scrolling for navigation links
-    navLinks.forEach(link => {
-        link.addEventListener('click', function (e) {
+    // Mobile bottom tab clicks
+    bottomTabItems.forEach(tab => {
+        tab.addEventListener('click', function (e) {
             e.preventDefault();
             const targetId = this.getAttribute('href').substring(1);
-            const targetSection = document.getElementById(targetId);
-
-            if (targetSection) {
-                window.scrollTo({
-                    top: targetSection.offsetTop - 80,
-                    behavior: 'smooth'
-                });
-                navLinks.forEach(link => link.classList.remove('active'));
-                this.classList.add('active');
-            }
+            scrollToSection(targetId);
         });
     });
 
-    // Update active nav link based on scroll position
+    // Update active nav & bottom tabs on scroll (Scrollspy)
+    let isScrollingScheduled = false;
     window.addEventListener('scroll', function () {
-        let current = '';
-        const sections = document.querySelectorAll('section');
+        if (!isScrollingScheduled) {
+            window.requestAnimationFrame(() => {
+                let current = 'home';
+                const sections = document.querySelectorAll('section');
+                const scrollPos = window.pageYOffset + 140;
 
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            if (pageYOffset >= sectionTop - 100) {
-                current = section.getAttribute('id');
-            }
-        });
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.offsetHeight;
+                    if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
 
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href').includes(current)) {
-                link.classList.add('active');
-            }
-        });
-    });
+                // If scrolled near page bottom, highlight contact
+                if ((window.innerHeight + window.pageYOffset) >= document.documentElement.scrollHeight - 80) {
+                    current = 'contact';
+                }
+
+                setActiveNavigation(current);
+                isScrollingScheduled = false;
+            });
+            isScrollingScheduled = true;
+        }
+    }, { passive: true });
 
     // Typed.js simulation
     const typedTextElement = document.querySelector('.typed-text');
@@ -137,42 +260,6 @@ document.addEventListener('DOMContentLoaded', function () {
             setTimeout(typeText, typeSpeed);
         }
         typeText();
-    }
-
-    // Portfolio filtering
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    if (filterBtns.length > 0) {
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', function () {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-
-                const filter = this.getAttribute('data-filter');
-                const items = document.querySelectorAll('.portfolio-item');
-
-                items.forEach(item => {
-                    const categoryMatch = item.classList.contains(filter) || filter === 'all';
-
-                    if (categoryMatch) {
-                        item.style.display = 'flex';
-                        // Reset animation state
-                        item.classList.remove('animate-on-scroll');
-                        item.classList.add('visible');
-
-                        setTimeout(() => {
-                            item.style.opacity = '1';
-                            item.style.transform = 'scale(1)';
-                        }, 50);
-                    } else {
-                        item.style.opacity = '0';
-                        item.style.transform = 'scale(0.9)';
-                        setTimeout(() => {
-                            item.style.display = 'none';
-                        }, 300);
-                    }
-                });
-            });
-        });
     }
 
     // Header Blur Effect
@@ -219,15 +306,42 @@ document.addEventListener('DOMContentLoaded', function () {
     if (cvForm) {
         cvForm.addEventListener('submit', async function (e) {
             e.preventDefault();
+
+            try {
+                const cooldownUntil = parseInt(sessionStorage.getItem('cv_req_cooldown') || '0', 10);
+                const remainingSec = Math.ceil((cooldownUntil - Date.now()) / 1000);
+                if (remainingSec > 0) {
+                    alert(`Mohon tunggu ${remainingSec} detik sebelum mengirim permintaan lagi.`);
+                    return;
+                }
+            } catch (storageErr) {}
+
+            const name = document.getElementById('cv-name').value.trim();
+            const email = document.getElementById('cv-email').value.trim();
+            const company = document.getElementById('cv-company').value.trim();
+            const message = document.getElementById('cv-message').value.trim();
+
+            if (!name || name.length > 100) {
+                alert('Nama lengkap wajib diisi (maksimal 100 karakter).');
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) {
+                alert('Masukkan alamat email yang valid (maksimal 150 karakter).');
+                return;
+            }
+            if (company.length > 120) {
+                alert('Nama perusahaan maksimal 120 karakter.');
+                return;
+            }
+            if (message.length > 1000) {
+                alert('Pesan maksimal 1000 karakter.');
+                return;
+            }
+
             const submitBtn = cvForm.querySelector('button[type="submit"]');
             const originalBtnText = submitBtn.textContent;
             submitBtn.textContent = 'Sending...';
             submitBtn.disabled = true;
-
-            const name = document.getElementById('cv-name').value;
-            const email = document.getElementById('cv-email').value;
-            const company = document.getElementById('cv-company').value;
-            const message = document.getElementById('cv-message').value;
 
             try {
                 const { error } = await supabaseClient.from('cv_requests').insert([
@@ -235,6 +349,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 ]);
 
                 if (error) throw error;
+                try {
+                    sessionStorage.setItem('cv_req_cooldown', String(Date.now() + 60000));
+                } catch (storageErr) {}
                 alert('Permintaan Anda berhasil dikirim! Saya akan meninjau dan mengirimkan CV ke email Anda segera.');
                 closeCvModal();
                 cvForm.reset();
@@ -260,16 +377,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.openLightbox = function (src) {
-        if (!lightbox) return;
+        const safeSrc = sanitizeUrl(src, '');
+        if (!lightbox || !safeSrc) return;
         lightbox.classList.add('active');
         document.body.style.overflow = 'hidden';
         lightboxContainer.innerHTML = '';
 
-        if (isPDF(src)) {
+        if (isPDF(safeSrc)) {
             lightboxContainer.classList.add('pdf-viewer');
             const pdfEmbed = document.createElement('iframe');
             pdfEmbed.className = 'pdf-embed';
-            pdfEmbed.src = src;
+            pdfEmbed.src = safeSrc;
             pdfEmbed.style.width = '100%';
             pdfEmbed.style.height = '100%';
             lightboxContainer.appendChild(pdfEmbed);
@@ -277,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             lightboxContainer.classList.remove('pdf-viewer');
             const img = document.createElement('img');
-            img.src = src;
+            img.src = safeSrc;
             img.className = 'lightbox-image';
             img.id = 'lightbox-image';
             lightboxContainer.appendChild(img);
@@ -302,13 +420,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Profile Modal Logic
     const profileModal = document.getElementById('profile-modal');
+    const profileModalOverlay = document.getElementById('profile-modal-overlay');
     const profileModalClose = document.getElementById('profile-modal-close');
-    const profileImage = document.querySelector('.profile-image');
-    const profileCircle = document.querySelector('.profile-circle');
+    const profileStage = document.getElementById('profile-cutout-trigger')
+        || document.querySelector('.profile-circle')
+        || document.querySelector('.profile-image');
 
     function openProfileModal() {
         if (profileModal) {
-            profileModal.style.display = 'block';
+            profileModal.style.display = '';
+            profileModal.classList.add('active');
             document.body.style.overflow = 'hidden';
 
             // Stop any previously playing instance first
@@ -328,7 +449,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function closeProfileModal() {
         if (profileModal) {
-            profileModal.style.display = 'none';
+            profileModal.classList.remove('active');
+            profileModal.style.display = '';
             document.body.style.overflow = '';
 
             // Stop music when modal closes
@@ -340,12 +462,21 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    if (profileImage) profileImage.addEventListener('click', openProfileModal);
-    if (profileCircle) profileCircle.addEventListener('click', openProfileModal);
-    if (profileModalClose) profileModalClose.addEventListener('click', closeProfileModal);
-    if (profileModal) {
-        window.addEventListener('click', (e) => { if (e.target === profileModal) closeProfileModal(); });
+    if (profileStage) {
+        profileStage.addEventListener('click', openProfileModal);
     }
+    if (profileModalClose) profileModalClose.addEventListener('click', closeProfileModal);
+    if (profileModalOverlay) profileModalOverlay.addEventListener('click', closeProfileModal);
+    if (profileModal) {
+        profileModal.addEventListener('click', (e) => {
+            if (e.target === profileModal) closeProfileModal();
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && profileModal && profileModal.classList.contains('active')) {
+            closeProfileModal();
+        }
+    });
 
     // Load Dynamic Content
     loadDynamicContent();
@@ -385,6 +516,41 @@ window.projectDataMap = {};
 
 // --- PROFESSIONAL DYNAMIC CONTENT RENDERER ---
 // Mengatur tampilan agar Rapi, Interaktif, dan Profesional.
+
+// --- SECURITY SANITIZATION HELPERS ---
+function escapeHtml(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function sanitizeUrl(url, fallback = '') {
+    if (!url || typeof url !== 'string') return fallback;
+    const cleaned = url.trim().replace(/[\u0000-\u001F\u007F]/g, '');
+    if (!cleaned) return fallback;
+    if (/^https?:\/\//i.test(cleaned)) {
+        try {
+            const parsed = new URL(cleaned);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                return cleaned;
+            }
+        } catch (e) {
+            return fallback;
+        }
+        return fallback;
+    }
+    const isSafeRelative = /^assets\//i.test(cleaned)
+        || /^\.\//.test(cleaned)
+        || (/^\//.test(cleaned) && !/^\/\//.test(cleaned));
+    if (isSafeRelative && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleaned)) {
+        return cleaned;
+    }
+    return fallback;
+}
 
 // --- DYNAMIC CONTENT RENDERER ---
 window.projectDataMap = {};
@@ -449,28 +615,33 @@ async function loadDynamicContent() {
                         container.innerHTML = '<div class="acc-empty"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:0.5rem;display:block"></i>No work experience yet.</div>';
                         return;
                     }
-                    container.innerHTML = items.map((e, idx) => `
+                    container.innerHTML = items.map((e, idx) => {
+                        const safeTitle = escapeHtml(e.title);
+                        const safeCompany = escapeHtml(e.company || '');
+                        const safePeriod = e.period ? `<span class="acc-date"><i class="far fa-calendar-alt" style="margin-right:4px"></i>${escapeHtml(e.period)}</span>` : '';
+                        const safeDesc = e.description ? escapeHtml(e.description) : '<em style="opacity:.6">No description provided.</em>';
+                        return `
                         <div class="acc-item${idx === 0 ? ' open' : ''}">
                             <button class="acc-header" aria-expanded="${idx === 0}">
                                 <div class="acc-icon">
                                     <i class="fas fa-briefcase"></i>
                                 </div>
                                 <div class="acc-meta">
-                                    <div class="acc-title" title="${e.title}">${e.title}</div>
+                                    <div class="acc-title" title="${safeTitle}">${safeTitle}</div>
                                     <div class="acc-sub">
-                                        <span class="acc-company">${e.company || ''}</span>
-                                        ${e.period ? `<span class="acc-date"><i class="far fa-calendar-alt" style="margin-right:4px"></i>${e.period}</span>` : ''}
+                                        <span class="acc-company">${safeCompany}</span>
+                                        ${safePeriod}
                                     </div>
                                 </div>
                                 <i class="fas fa-chevron-down acc-chevron"></i>
                             </button>
                             <div class="acc-body">
                                 <div class="acc-body-inner">
-                                    <p class="acc-desc">${e.description || '<em style="opacity:.6">No description provided.</em>'}</p>
+                                    <p class="acc-desc">${safeDesc}</p>
                                 </div>
                             </div>
-                        </div>
-                    `).join('');
+                        </div>`;
+                    }).join('');
 
                     // Toggle handler via event delegation
                     container.addEventListener('click', function (e) {
@@ -500,28 +671,33 @@ async function loadDynamicContent() {
                         container.innerHTML = '<div class="acc-empty"><i class="fas fa-inbox" style="font-size:2rem;margin-bottom:0.5rem;display:block"></i>No education data yet.</div>';
                         return;
                     }
-                    container.innerHTML = items.map((e, idx) => `
+                    container.innerHTML = items.map((e, idx) => {
+                        const safeTitle = escapeHtml(e.title);
+                        const safeCompany = escapeHtml(e.company || '');
+                        const safePeriod = e.period ? `<span class="acc-date"><i class="far fa-calendar-alt" style="margin-right:4px"></i>${escapeHtml(e.period)}</span>` : '';
+                        const safeDesc = e.description ? escapeHtml(e.description) : '<em style="opacity:.6">No description provided.</em>';
+                        return `
                         <div class="acc-item${idx === 0 ? ' open' : ''}">
                             <button class="acc-header" aria-expanded="${idx === 0}">
                                 <div class="acc-icon">
                                     <i class="fas fa-graduation-cap"></i>
                                 </div>
                                 <div class="acc-meta">
-                                    <div class="acc-title" title="${e.title}">${e.title}</div>
+                                    <div class="acc-title" title="${safeTitle}">${safeTitle}</div>
                                     <div class="acc-sub">
-                                        <span class="acc-company">${e.company || ''}</span>
-                                        ${e.period ? `<span class="acc-date"><i class="far fa-calendar-alt" style="margin-right:4px"></i>${e.period}</span>` : ''}
+                                        <span class="acc-company">${safeCompany}</span>
+                                        ${safePeriod}
                                     </div>
                                 </div>
                                 <i class="fas fa-chevron-down acc-chevron"></i>
                             </button>
                             <div class="acc-body">
                                 <div class="acc-body-inner">
-                                    <p class="acc-desc">${e.description || '<em style="opacity:.6">No description provided.</em>'}</p>
+                                    <p class="acc-desc">${safeDesc}</p>
                                 </div>
                             </div>
-                        </div>
-                    `).join('');
+                        </div>`;
+                    }).join('');
 
                     // Toggle handler
                     container.addEventListener('click', function (ev) {
@@ -562,14 +738,18 @@ async function loadDynamicContent() {
                 });
                 sContainer.innerHTML = Object.keys(categories).map(cat => `
                     <div class="skill-category animate-on-scroll">
-                        <h3>${cat}</h3>
+                        <h3>${escapeHtml(cat)}</h3>
                         <div class="skills-logo-grid">
-                            ${categories[cat].map(s => `
-                                <div class="skill-item-logo" title="${s.name}">
-                                    ${s.icon_type === 'icon' ? `<i class="${s.icon_value} colored"></i>` : `<img src="${s.icon_value}" alt="${s.name}">`}
-                                    <span>${s.name}</span>
-                                </div>
-                            `).join('')}
+                            ${categories[cat].map(s => {
+                                const safeName = escapeHtml(s.name);
+                                const safeIconClass = escapeHtml(String(s.icon_value || '').replace(/[^a-zA-Z0-9 _-]/g, ''));
+                                const safeIconUrl = escapeHtml(sanitizeUrl(s.icon_value, 'assets/images/placeholder.jpg'));
+                                return `
+                                <div class="skill-item-logo" title="${safeName}">
+                                    ${s.icon_type === 'icon' ? `<i class="${safeIconClass} colored"></i>` : `<img src="${safeIconUrl}" alt="${safeName}">`}
+                                    <span>${safeName}</span>
+                                </div>`;
+                            }).join('')}
                         </div>
                     </div>
                 `).join('');
@@ -609,20 +789,25 @@ function renderPortfolio(filter) {
         wrapper.innerHTML = filtered.map(p => {
             let displayCategory = p.category || 'Other';
             if (displayCategory === 'Web Development' || displayCategory === 'Mobile App') displayCategory = 'Development';
-            const categoryClass = displayCategory.replace(/\s+/g, '-');
+            const categoryClass = String(displayCategory).replace(/[^a-zA-Z0-9_-]/g, '-');
+            const safeImg = escapeHtml(sanitizeUrl(p.image_url, 'assets/images/placeholder.jpg'));
+            const safeTitle = escapeHtml(p.title);
+            const safeDesc = escapeHtml(p.short_desc || '');
+            const safeCat = escapeHtml(displayCategory);
+            const safeId = escapeHtml(p.id);
 
             return `
              <div class="swiper-slide">
-                <div class="portfolio-item ${categoryClass}" onclick="openProjectDetail('${p.id}')">
+                <div class="portfolio-item ${categoryClass}" data-project-id="${safeId}">
                     <div class="portfolio-img">
-                        <img src="${p.image_url}" alt="${p.title}" loading="lazy" onerror="this.src='assets/images/placeholder.jpg'">
+                        <img src="${safeImg}" alt="${safeTitle}" loading="lazy" onerror="this.src='assets/images/placeholder.jpg'">
                     </div>
                     <div class="portfolio-content">
-                        <span class="category-badge ${categoryClass.toLowerCase()}">${displayCategory}</span>
-                        <h3>${p.title}</h3>
-                        <p>${p.short_desc || ''}</p>
+                        <span class="category-badge ${categoryClass.toLowerCase()}">${safeCat}</span>
+                        <h3>${safeTitle}</h3>
+                        <p>${safeDesc}</p>
                         <div class="tech-stack">
-                            ${(p.tech_stack || []).slice(0, 3).map(t => `<span class="tech-tag">${t}</span>`).join('')}
+                            ${(p.tech_stack || []).slice(0, 3).map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('')}
                             ${(p.tech_stack || []).length > 3 ? '<span class="tech-tag">...</span>' : ''}
                         </div>
                     </div>
@@ -630,6 +815,16 @@ function renderPortfolio(filter) {
              </div>
              `;
         }).join('');
+
+        if (!wrapper.dataset.delegated) {
+            wrapper.addEventListener('click', (e) => {
+                const card = e.target.closest('.portfolio-item[data-project-id]');
+                if (card) {
+                    window.openProjectDetail(card.getAttribute('data-project-id'));
+                }
+            });
+            wrapper.dataset.delegated = '1';
+        }
     }
 
     // Re-init Swiper
@@ -641,12 +836,14 @@ function renderPortfolio(filter) {
 
 function initSwiper() {
     window.portfolioSwiper = new Swiper(".mySwiper", {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        grid: {
-            rows: 2,
-            fill: 'row'
-        },
+        // Mobile baseline: 1 card per slide with peek, smooth swipe
+        slidesPerView: 1.08,
+        spaceBetween: 14,
+        centeredSlides: true,
+        loop: false,
+        speed: 400,
+        grabCursor: true,
+        watchOverflow: true,
         pagination: {
             el: ".swiper-pagination",
             clickable: true,
@@ -656,15 +853,23 @@ function initSwiper() {
             prevEl: ".swiper-button-prev",
         },
         breakpoints: {
+            // Large phone / small tablet landscape
+            560: {
+                slidesPerView: 1.35,
+                spaceBetween: 18,
+                centeredSlides: true,
+            },
+            // Tablet portrait: 2 clean columns
             768: {
                 slidesPerView: 2,
-                spaceBetween: 30,
-                grid: { rows: 2 }
+                spaceBetween: 24,
+                centeredSlides: false,
             },
+            // Desktop: 3 clean columns in a neat, balanced gallery row
             1024: {
                 slidesPerView: 3,
-                spaceBetween: 30,
-                grid: { rows: 2 }
+                spaceBetween: 28,
+                centeredSlides: false,
             }
         }
     });
@@ -757,8 +962,9 @@ window.openProjectDetail = async function (id) {
     const modal = document.getElementById('project-detail-modal');
     if (modal) {
         // Populate Texts
-        document.getElementById('project-category').textContent = p.category;
-        document.getElementById('project-category').className = `project-category-badge ${p.category.replace(/\s+/g, '-')}`;
+        const safeCategoryClass = String(p.category || 'Other').replace(/[^a-zA-Z0-9_-]/g, '-');
+        document.getElementById('project-category').textContent = p.category || 'Other';
+        document.getElementById('project-category').className = `project-category-badge ${safeCategoryClass}`;
         document.getElementById('project-title').textContent = p.title;
         document.getElementById('project-short-desc').textContent = p.short_desc || '';
         document.getElementById('project-full-desc').textContent = p.description || p.short_desc || 'No detailed description available.';
@@ -770,10 +976,10 @@ window.openProjectDetail = async function (id) {
         metaContainer.style.fontSize = '0.9rem';
 
         let metaHtml = '';
-        if (p.client) metaHtml += `<span style="margin-right: 15px;"><i class="fas fa-user-tie"></i> ${p.client}</span>`;
+        if (p.client) metaHtml += `<span style="margin-right: 15px;"><i class="fas fa-user-tie"></i> ${escapeHtml(p.client)}</span>`;
         if (p.date_completed) {
             const date = new Date(p.date_completed).toLocaleDateString(undefined, { year: 'numeric', month: 'long' });
-            metaHtml += `<span><i class="far fa-calendar-alt"></i> ${date}</span>`;
+            metaHtml += `<span><i class="far fa-calendar-alt"></i> ${escapeHtml(date)}</span>`;
         }
 
         const existingMeta = document.getElementById('project-meta-info');
@@ -787,6 +993,16 @@ window.openProjectDetail = async function (id) {
         const imgContainer = document.querySelector('.project-detail-image');
         imgContainer.innerHTML = ''; // Clear prev
 
+        if (!imgContainer.dataset.delegated) {
+            imgContainer.addEventListener('click', (ev) => {
+                const target = ev.target.closest('[data-lightbox-src]');
+                if (target) {
+                    window.openLightbox(target.getAttribute('data-lightbox-src'));
+                }
+            });
+            imgContainer.dataset.delegated = '1';
+        }
+
         // Destroy existing modal swiper if any
         if (window.modalSwiper) {
             window.modalSwiper.destroy(true, true);
@@ -794,6 +1010,7 @@ window.openProjectDetail = async function (id) {
         }
 
         const isCertificate = p.category === 'Certificate';
+        const safeCoverUrl = sanitizeUrl(p.image_url, 'assets/images/placeholder.jpg');
 
         if (isCertificate) {
             // CATEGORY: CERTIFICATE
@@ -801,19 +1018,19 @@ window.openProjectDetail = async function (id) {
             imgContainer.className = 'project-detail-image'; // Reset class
 
             // Check if PDF or Image
-            if (window.isPDF(p.image_url)) {
+            if (window.isPDF(safeCoverUrl)) {
                 imgContainer.classList.add('pdf-container');
                 const pdfEmbed = document.createElement('iframe');
                 pdfEmbed.className = 'pdf-embed';
-                pdfEmbed.src = p.image_url;
+                pdfEmbed.src = safeCoverUrl;
                 pdfEmbed.style.width = '100%';
                 pdfEmbed.style.height = '400px';
                 imgContainer.appendChild(pdfEmbed);
             } else {
                 const img = document.createElement('img');
-                img.src = p.image_url;
+                img.src = safeCoverUrl;
                 img.id = 'project-image';
-                img.onclick = () => window.openLightbox(p.image_url);
+                img.onclick = () => window.openLightbox(safeCoverUrl);
                 imgContainer.appendChild(img);
             }
         } else {
@@ -824,7 +1041,7 @@ window.openProjectDetail = async function (id) {
             imgContainer.className = 'project-detail-image gallery-mode';
 
             // 1. Start with Cover Image (Thumbnail Utama)
-            let galleryImages = [p.image_url];
+            let galleryImages = safeCoverUrl ? [safeCoverUrl] : [];
 
             // 2. Fetch additional images from project_images table
             try {
@@ -835,8 +1052,8 @@ window.openProjectDetail = async function (id) {
                     .order('id', { ascending: true });
 
                 if (!error && dbGallery && dbGallery.length > 0) {
-                    const dbUrls = dbGallery.map(i => i.image_url);
-                    galleryImages = [p.image_url, ...dbUrls];
+                    const dbUrls = dbGallery.map(i => sanitizeUrl(i.image_url, '')).filter(Boolean);
+                    galleryImages = [...galleryImages, ...dbUrls];
                     galleryImages = [...new Set(galleryImages)]; // Deduplicate
                 }
             } catch (err) {
@@ -845,13 +1062,14 @@ window.openProjectDetail = async function (id) {
 
             // 3. Render Swiper Structure
             // Jika tidak ada gambar tambahan, galleryImages.length == 1 -> Tampil Cover Saja (Static)
-            let slidesHtml = galleryImages.map(imgUrl => {
-                if (window.isPDF(imgUrl)) {
+            let slidesHtml = galleryImages.map(rawUrl => {
+                const safeSlideUrl = escapeHtml(sanitizeUrl(rawUrl, 'assets/images/placeholder.jpg'));
+                if (window.isPDF(rawUrl)) {
                     // PDF: tampilkan sebagai iframe embed yang bisa diklik untuk fullscreen
                     return `
                     <div class="swiper-slide modal-slide pdf-slide">
-                        <div class="pdf-slide-wrapper" onclick="window.openLightbox('${imgUrl}')">
-                            <iframe src="${imgUrl}" class="pdf-slide-iframe" loading="lazy" title="Project PDF Documentation"></iframe>
+                        <div class="pdf-slide-wrapper" data-lightbox-src="${safeSlideUrl}">
+                            <iframe src="${safeSlideUrl}" class="pdf-slide-iframe" loading="lazy" title="Project PDF Documentation"></iframe>
                             <div class="pdf-slide-overlay">
                                 <i class="fas fa-file-pdf"></i>
                                 <span>Klik untuk membuka PDF</span>
@@ -861,7 +1079,7 @@ window.openProjectDetail = async function (id) {
                 } else {
                     return `
                     <div class="swiper-slide modal-slide">
-                        <img src="${imgUrl}" onclick="window.openLightbox('${imgUrl}')" alt="Project Documentation" loading="lazy" onerror="this.style.display='none'">
+                        <img src="${safeSlideUrl}" data-lightbox-src="${safeSlideUrl}" alt="Project Documentation" loading="lazy" onerror="this.style.display='none'">
                     </div>`;
                 }
             }).join('');
@@ -909,7 +1127,7 @@ window.openProjectDetail = async function (id) {
         const techContainer = document.getElementById('project-tech-stack');
         if (techContainer) {
             techContainer.innerHTML = p.tech_stack
-                ? p.tech_stack.map(t => `<span class="tech-tag">${t}</span>`).join('')
+                ? p.tech_stack.map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('')
                 : '';
         }
 
@@ -917,7 +1135,7 @@ window.openProjectDetail = async function (id) {
         const featsContainer = document.getElementById('project-features');
         if (featsContainer) {
             if (p.features && Array.isArray(p.features) && p.features.length > 0) {
-                featsContainer.innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
+                featsContainer.innerHTML = p.features.map(f => `<li>${escapeHtml(f)}</li>`).join('');
                 featsContainer.parentElement.style.display = 'block';
             } else {
                 featsContainer.parentElement.style.display = 'none';
@@ -930,9 +1148,13 @@ window.openProjectDetail = async function (id) {
         const linksSection = document.getElementById('project-links-section');
 
         let hasLinks = false;
+        const safeGithubUrl = sanitizeUrl(p.github_url, '');
+        const safeLiveUrl = sanitizeUrl(p.live_url, '');
+
         if (githubLink) {
-            if (p.github_url) {
-                githubLink.href = p.github_url;
+            if (safeGithubUrl) {
+                githubLink.href = safeGithubUrl;
+                githubLink.rel = 'noopener noreferrer';
                 githubLink.style.display = 'inline-block';
                 hasLinks = true;
             } else {
@@ -940,8 +1162,9 @@ window.openProjectDetail = async function (id) {
             }
         }
         if (liveLink) {
-            if (p.live_url) {
-                liveLink.href = p.live_url;
+            if (safeLiveUrl) {
+                liveLink.href = safeLiveUrl;
+                liveLink.rel = 'noopener noreferrer';
                 liveLink.style.display = 'inline-block';
                 hasLinks = true;
             } else {

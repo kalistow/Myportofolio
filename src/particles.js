@@ -1,7 +1,7 @@
 /**
- * Holographic Abstract Waves & Digital Nodes Animation
- * Creates a dynamic, interactive background with neon waves (Purple, Blue, Orange)
- * and tech-styled digital nodes connected by fine lines.
+ * Retro Modern Classic (IT Edition) — Retro Telemetry & Binary Code Node Canvas
+ * Inspired by classic UNIX terminals, early hardware schematics, and vintage
+ * monospace system monitors in warm retro colors.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -10,183 +10,162 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const ctx = canvas.getContext('2d');
     let width, height;
-
-    // Configuration for Holographic Waves (Purple, Blue, Orange)
-    const waves = [
-        { yOffset: 15, length: 0.005, amplitude: 70, speed: 0.015, color: 'rgba(138, 43, 226, 0.45)' },   // Purple 
-        { yOffset: -15, length: 0.004, amplitude: 85, speed: 0.02, color: 'rgba(0, 85, 255, 0.4)' },      // Blue
-        { yOffset: 35, length: 0.006, amplitude: 50, speed: 0.025, color: 'rgba(255, 120, 0, 0.4)' },     // Orange
-        { yOffset: -5, length: 0.003, amplitude: 110, speed: 0.012, color: 'rgba(147, 112, 219, 0.3)' }   // Light Purple Blend
-    ];
-
-    let particles = [];
-    // Calculate node amount based on screen size: clean and minimalist
-    const particleCount = window.innerWidth < 768 ? 20 : 45; 
-    const connectionDistance = 160;
-
-    let time = 0;
+    let animationFrameId;
 
     function resize() {
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
     }
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
     resize();
 
-    // Mouse & Scroll tracking
-    const mouse = { x: width / 2, y: height / 2 };
+    // Mouse tracking with smooth damping
+    const mouse = { x: width / 2, y: height / 2, targetX: width / 2, targetY: height / 2 };
     let scrollY = window.scrollY || 0;
 
     window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-    });
+        mouse.targetX = e.clientX;
+        mouse.targetY = e.clientY;
+    }, { passive: true });
 
     window.addEventListener('scroll', () => {
-        scrollY = window.scrollY;
-    });
+        scrollY = window.scrollY || window.pageYOffset || 0;
+    }, { passive: true });
 
-    // Digital Icon Nodes class
-    class Particle {
+    const isMobile = window.innerWidth < 768;
+    const nodeCount = isMobile ? 18 : 34;
+    const connectionDistance = isMobile ? 105 : 145;
+    const techGlyphs = ['01', '10', '</>', '>_', '0x', '{}'];
+
+    class TechNode {
         constructor() {
             this.x = Math.random() * width;
             this.y = Math.random() * height;
-            // Slow, floating movement
-            this.vx = (Math.random() - 0.5) * 0.6;
-            this.vy = (Math.random() - 0.5) * 0.6;
-            // Very thin, small digital nodes
-            this.size = Math.random() * 1.5 + 0.8; 
-            // Randomly pick neon color themes for nodes
-            const colors = ['138, 43, 226', '0, 150, 255', '255, 140, 0'];
-            this.baseColor = colors[Math.floor(Math.random() * colors.length)];
+            this.vx = (Math.random() - 0.5) * 0.35;
+            this.vy = (Math.random() - 0.5) * 0.35;
+            this.isGlyph = Math.random() > 0.55; // Mix of monospace glyphs and square circuit nodes
+            this.glyph = techGlyphs[Math.floor(Math.random() * techGlyphs.length)];
+            this.boxSize = Math.random() * 3 + 3.5;
+            this.variant = Math.floor(Math.random() * 3); // 0: primary, 1: secondary, 2: amber/gold
+            this.alpha = Math.random() * 0.45 + 0.35;
+            this.pulseSpeed = Math.random() * 0.02 + 0.01;
+            this.pulsePhase = Math.random() * Math.PI * 2;
         }
 
         update() {
             this.x += this.vx;
             this.y += this.vy;
+            this.pulsePhase += this.pulseSpeed;
 
-            // Soft boundaries
-            if (this.x < 0 || this.x > width) this.vx *= -1;
-            if (this.y < 0 || this.y > height) this.vy *= -1;
+            if (this.x < 0) this.x = width;
+            if (this.x > width) this.x = 0;
+            if (this.y < 0) this.y = height;
+            if (this.y > height) this.y = 0;
 
-            // Interactive Repulsion/Parallax away from center based on mouse
+            // Gentle cursor repulsion parallax
             const dx = mouse.x - this.x;
             const dy = mouse.y - this.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            
-            if (dist < 150) {
-                this.x -= dx * 0.015;
-                this.y -= dy * 0.015;
+            if (dist < 130 && dist > 0) {
+                const force = (130 - dist) / 130;
+                this.x -= (dx / dist) * force * 0.5;
+                this.y -= (dy / dist) * force * 0.5;
             }
         }
 
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${this.baseColor}, 0.85)`;
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = `rgba(${this.baseColor}, 1)`;
-            ctx.fill();
-            ctx.shadowBlur = 0; // reset for lines
+        getColor(isDark, alpha) {
+            if (isDark) {
+                if (this.variant === 0) return `rgba(224, 122, 95, ${alpha})`;  // Luminous Terracotta
+                if (this.variant === 1) return `rgba(129, 178, 154, ${alpha})`; // Vintage Sage
+                return `rgba(242, 204, 143, ${alpha})`;                         // Golden Ochre
+            } else {
+                if (this.variant === 0) return `rgba(200, 90, 50, ${alpha})`;   // Burnt Terracotta
+                if (this.variant === 1) return `rgba(71, 102, 75, ${alpha})`;   // Vintage Olive
+                return `rgba(188, 108, 37, ${alpha})`;                          // Antique Amber
+            }
+        }
+
+        draw(isDark) {
+            const currentAlpha = Math.max(0.18, this.alpha + Math.sin(this.pulsePhase) * 0.18);
+            const color = this.getColor(isDark, this.isGlyph ? currentAlpha * 0.72 : currentAlpha * 0.8);
+
+            if (this.isGlyph) {
+                ctx.save();
+                ctx.font = '700 11px "Space Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = color;
+                ctx.fillText(this.glyph, this.x, this.y);
+                ctx.restore();
+            } else {
+                // Crisp square pixel circuit node with subtle outer frame
+                const half = this.boxSize / 2;
+                ctx.fillStyle = color;
+                ctx.fillRect(Math.round(this.x - half), Math.round(this.y - half), this.boxSize, this.boxSize);
+
+                const frameHalf = half + 3;
+                ctx.strokeStyle = this.getColor(isDark, currentAlpha * 0.35);
+                ctx.lineWidth = 1;
+                ctx.strokeRect(
+                    Math.round(this.x - frameHalf) + 0.5,
+                    Math.round(this.y - frameHalf) + 0.5,
+                    this.boxSize + 5,
+                    this.boxSize + 5
+                );
+            }
         }
     }
 
-    // Initialize particles
-    for (let i = 0; i < particleCount; i++) {
-        particles.push(new Particle());
+    const techNodes = [];
+    for (let i = 0; i < nodeCount; i++) {
+        techNodes.push(new TechNode());
     }
 
-    // Animation loop
     function animate() {
-        requestAnimationFrame(animate);
+        if (scrollY > window.innerHeight * 1.3) {
+            animationFrameId = requestAnimationFrame(animate);
+            return;
+        }
+
+        animationFrameId = requestAnimationFrame(animate);
 
         const isDark = document.body.classList.contains('dark-mode');
 
-        // Check theme and adjust trailing background for beautiful trails
-        ctx.globalCompositeOperation = 'source-over';
-        if (isDark) {
-            ctx.fillStyle = 'rgba(8, 10, 18, 0.25)'; // Deep elegant tech dark
-        } else {
-            ctx.fillStyle = 'rgba(253, 247, 244, 0.3)'; // Clean cream light
-        }
-        ctx.fillRect(0, 0, width, height);
-        
-        ctx.globalCompositeOperation = isDark ? 'screen' : 'multiply'; 
+        // Smooth mouse dampening
+        mouse.x += (mouse.targetX - mouse.x) * 0.05;
+        mouse.y += (mouse.targetY - mouse.y) * 0.05;
 
-        time += 1;
+        ctx.clearRect(0, 0, width, height);
 
-        // Interactive dynamic offsets
-        const mouseOffset = ((mouse.y / height) - 0.5) * 120;
-        const scrollOffset = scrollY * 0.15;
+        // 1. Draw dashed telemetry circuit links between nearby nodes
+        for (let i = 0; i < techNodes.length; i++) {
+            for (let j = i + 1; j < techNodes.length; j++) {
+                const dx = techNodes[i].x - techNodes[j].x;
+                const dy = techNodes[i].y - techNodes[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
 
-        // ─── 1. DRAW HOLOGRAPHIC WAVES FIRST ───
-        waves.forEach((wave, i) => {
-            ctx.beginPath();
-            
-            ctx.lineWidth = i % 2 === 0 ? 2 : 1.5;
-            ctx.strokeStyle = wave.color;
-
-            let startY = (height / 2) + wave.yOffset + scrollOffset + mouseOffset;
-            ctx.moveTo(0, startY);
-
-            for (let x = 0; x <= width; x += 4) {
-                // Interactive dynamic frequency shifting based on Mouse X
-                const mouseFreqShift = ((mouse.x / width) - 0.5) * 1.5;
-                
-                const frequency1 = (x * wave.length) + (time * wave.speed) + mouseFreqShift;
-                const frequency2 = (x * (wave.length * 1.5)) - (time * (wave.speed * 0.8));
-                
-                // Warp amplitude near the mouse location for fluid tactile response
-                const distanceToMouseX = Math.abs(x - mouse.x);
-                const interactionWarp = Math.max(0, 250 - distanceToMouseX) * 0.15 * ((mouse.y / height) - 0.5);
-
-                const dynamicAmplitude = wave.amplitude + interactionWarp;
-                
-                const y = (height / 2) 
-                    + wave.yOffset
-                    + scrollOffset 
-                    + (Math.sin(frequency1) * dynamicAmplitude) 
-                    + (Math.cos(frequency2) * (dynamicAmplitude * 0.4))
-                    + (mouseOffset * 0.3);
-                
-                ctx.lineTo(x, y);
-            }
-
-            ctx.shadowBlur = 18;
-            ctx.shadowColor = wave.color.replace(/[\d.]+\)$/g, '0.8)'); // High glow
-
-            ctx.stroke();
-            ctx.shadowBlur = 0; // Reset
-        });
-
-        // ─── 2. DRAW DIGITAL ICONS / NODES ───
-        ctx.globalCompositeOperation = 'source-over';
-        particles.forEach(p => {
-            p.update();
-            p.draw();
-        });
-
-        // ─── 3. DRAW THIN CONNECTION LINES ───
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x;
-                const dy = particles[i].y - particles[j].y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < connectionDistance) {
+                if (dist < connectionDistance) {
+                    const lineAlpha = (1 - dist / connectionDistance) * (isDark ? 0.22 : 0.16);
                     ctx.beginPath();
-                    // Fine digital tech lines, fading outwards perfectly
-                    const alpha = 0.25 * (1 - distance / connectionDistance);
-                    // Blue-purpleish tinted lines
-                    ctx.strokeStyle = `rgba(138, 43, 226, ${alpha})`; 
-                    ctx.lineWidth = 0.6;
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = isDark
+                        ? `rgba(129, 178, 154, ${lineAlpha})`
+                        : `rgba(71, 102, 75, ${lineAlpha})`;
+                    ctx.lineWidth = 0.9;
+                    ctx.setLineDash([4, 4]);
+                    ctx.moveTo(techNodes[i].x, techNodes[i].y);
+                    ctx.lineTo(techNodes[j].x, techNodes[j].y);
                     ctx.stroke();
+                    ctx.setLineDash([]);
                 }
             }
         }
+
+        // 2. Update & draw glyphs / pixel circuit nodes
+        techNodes.forEach(node => {
+            node.update();
+            node.draw(isDark);
+        });
     }
 
     animate();

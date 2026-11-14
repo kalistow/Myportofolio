@@ -19,7 +19,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <link rel="stylesheet" href="src/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/devicon.min.css">
 
@@ -28,10 +29,94 @@
 </head>
 
 <body>
+    <!-- Prevent Light/Dark Flash & Lock Scroll Immediately During Boot Intro -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.body.classList.add('dark-mode');
+                }
+            } catch (e) {}
+            document.body.classList.add('preloader-lock');
+            window.__preloaderFailsafe = setTimeout(function () {
+                var el = document.getElementById('intro-preloader');
+                document.body.classList.remove('preloader-lock');
+                document.body.classList.add('preloader-done');
+                if (el && !el.classList.contains('is-complete')) {
+                    el.classList.add('is-complete');
+                    setTimeout(function () { el.style.display = 'none'; }, 1750);
+                }
+            }, 4500);
+        })();
+    </script>
+
+    <!-- Opening Animation: Retro-IT System Boot Preloader -->
+    <div class="intro-preloader" id="intro-preloader" role="status" aria-live="polite" aria-label="Initializing Portfolio">
+        <div class="preloader-curtain curtain-top" aria-hidden="true"></div>
+        <div class="preloader-curtain curtain-bottom" aria-hidden="true"></div>
+
+        <div class="preloader-terminal">
+            <div class="preloader-bar">
+                <div class="preloader-dots">
+                    <span class="w-dot dot-red"></span>
+                    <span class="w-dot dot-yellow"></span>
+                    <span class="w-dot dot-green"></span>
+                </div>
+                <span class="preloader-bar-title">BOOT_SEQ // KALISTOWEN.SYS</span>
+                <span class="preloader-bar-tag">v2.6</span>
+            </div>
+
+            <div class="preloader-body">
+                <div class="preloader-brand">
+                    <span class="preloader-logo-mark"><i class="fas fa-terminal"></i></span>
+                    <div class="preloader-brand-text">
+                        <div class="preloader-name">Kalistowen<span>.B</span></div>
+                        <div class="preloader-role">CYBERSECURITY // WEB_DEV // CREATIVE</div>
+                    </div>
+                </div>
+
+                <div class="preloader-logs" id="preloader-logs" aria-hidden="true">
+                    <div class="preloader-log-line is-visible" data-step="1">
+                        <span class="log-ok">[OK]</span> MOUNTING_CORE // RETRO_UI.SYS
+                    </div>
+                    <div class="preloader-log-line" data-step="2">
+                        <span class="log-ok">[OK]</span> INITIALIZING_SEC_OPS_MODULES...
+                    </div>
+                    <div class="preloader-log-line" data-step="3">
+                        <span class="log-ok">[OK]</span> RENDERING_PORTFOLIO_ASSETS...
+                    </div>
+                    <div class="preloader-log-line" data-step="4">
+                        <span class="log-cmd">&gt;_</span> <span class="log-highlight">ACCESS_GRANTED // WELCOME</span>
+                    </div>
+                </div>
+
+                <div class="preloader-progress-section">
+                    <div class="preloader-progress-meta">
+                        <span id="preloader-status-text">SYSTEM_BOOT_IN_PROGRESS...</span>
+                        <span class="preloader-percent" id="preloader-percent">00%</span>
+                    </div>
+                    <div class="preloader-bar-track">
+                        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preloader-footer">
+                <span class="preloader-node-info"><i class="preloader-pulse"></i> NODE: IDN_2026</span>
+                <button type="button" class="preloader-skip" id="preloader-skip" aria-label="Skip Intro Animation">SKIP [ESC]</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Header dengan navigasi -->
     <header class="header">
-        <div class="container">
-            <a href="#home" class="logo">Kalistowen B.</a>
+        <div class="container header-container">
+            <a href="#home" class="logo">
+                <span class="logo-mark"><i class="fas fa-terminal"></i></span>
+                <span class="logo-text">Kalistowen<span class="logo-dot">.B</span></span>
+            </a>
             <nav class="nav">
                 <ul class="nav-list">
                     <li><a href="#home" class="nav-link active">Home</a></li>
@@ -41,10 +126,11 @@
                     <li><a href="#experience" class="nav-link">Experience</a></li>
                     <li><a href="#contact" class="nav-link">Contact</a></li>
                 </ul>
-                <div class="theme-toggle" id="theme-toggle">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Dark / Light Theme"
+                    title="Toggle Theme">
                     <i class="fas fa-moon"></i>
-                </div>
-                <div class="hamburger" id="hamburger">
+                </button>
+                <div class="hamburger" id="hamburger" aria-label="Menu" style="display: none;">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -55,31 +141,75 @@
 
     <!-- Hero Section -->
     <section id="home" class="hero">
-        <!-- Interactive Holographic Waves Background -->
-        <div class="video-bg-container">
+        <!-- Interactive Celestial & Retro Ambient Canvas Background -->
+        <div class="hero-bg-container">
             <canvas id="particles-canvas"></canvas>
-            <div class="video-overlay" style="opacity: 0.5;"></div>
-            <div class="grid-overlay"></div>
-            <div class="hologram-scanline"></div>
+            <div class="hero-grain-overlay"></div>
+            <div class="hero-ambient-glow glow-1"></div>
+            <div class="hero-ambient-glow glow-2"></div>
         </div>
 
         <div class="container">
             <div class="hero-content">
                 <!-- Teks Kiri -->
                 <div class="hero-text">
+                    <div class="hero-badge">
+                        <span class="status-dot"></span>
+                        <span>SYS.ONLINE // MAHASISWA TEKNOLOGI INFORMASI</span>
+                    </div>
                     <h1>Hi, I'm <span class="highlight">Kalistowen Bie</span></h1>
-                    <p>A passionate <span class="typed-text">Web Developer</span><span class="cursor">|</span></p>
-                    <p class="subtitle">Mahasiswa Teknologi Informasi</p>
+                    <p class="hero-subtitle-role"><span class="cli-prompt">&gt;_</span>A passionate <span class="typed-text">Web Developer</span><span
+                            class="cursor">_</span></p>
+                    <p class="subtitle">Mahasiswa Teknologi Informasi yang memadukan keamanan siber, rekayasa web
+                        modern,
+                        dan estetika visual klasik yang tak lekang oleh waktu.</p>
                     <div class="hero-btns">
-                        <a href="#portfolio" class="btn btn-primary">View My Work</a>
-                        <button id="download-cv-btn" class="btn btn-secondary">Download CV</button>
+                        <a href="#portfolio" class="btn btn-primary">
+                            <span>Selected Works</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <button id="download-cv-btn" class="btn btn-secondary">
+                            <i class="fas fa-file-arrow-down"></i>
+                            <span>Curriculum Vitae</span>
+                        </button>
+                    </div>
+                    <div class="hero-social-quick">
+                        <a href="https://github.com/kalistow" target="_blank" rel="noopener noreferrer"
+                            aria-label="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="https://www.linkedin.com/in/kalistowen-b-5575a2302" target="_blank"
+                            rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://www.instagram.com/kalistwn_b?igsh=NmpuempndXZ6OGs3" target="_blank"
+                            rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="mailto:kalistowenb@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
                     </div>
                 </div>
-                <!-- Foto Kanan -->
+                <!-- Foto Kanan (Frameless Cutout Hero Showcase) -->
                 <div class="hero-image">
-                    <div class="profile-circle">
-                        <img src="assets/images/profile/myprofilfto.jpeg" alt="Kalistowen Bie - Profile Photo"
-                            class="profile-image" loading="eager">
+                    <div class="profile-cutout-stage" id="profile-cutout-trigger" title="Klik untuk melihat profil">
+                        <!-- Diagonal Brush & Retro-Tech Graphic Backdrop (inspired by Ref Image 2) -->
+                        <div class="cutout-backdrop" aria-hidden="true">
+                            <svg class="cutout-brush-svg" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Diagonal artistic brush strokes -->
+                                <path d="M55 310 L335 70" stroke="currentColor" stroke-width="38" stroke-linecap="round" opacity="0.13" />
+                                <path d="M40 245 L280 40" stroke="currentColor" stroke-width="26" stroke-linecap="round" opacity="0.1" />
+                                <path d="M95 365 L375 125" stroke="currentColor" stroke-width="44" stroke-linecap="round" opacity="0.14" />
+                                <path d="M150 385 L390 180" stroke="currentColor" stroke-width="28" stroke-linecap="round" opacity="0.1" />
+                                <path d="M70 175 L210 55" stroke="currentColor" stroke-width="16" stroke-linecap="round" opacity="0.08" />
+                                <!-- Retro-IT technical crosshair & grid accents -->
+                                <rect x="68" y="68" width="284" height="284" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.28" />
+                                <path d="M50 210 H85 M335 210 H370 M210 50 V85 M210 335 V370" stroke="currentColor" stroke-width="2" opacity="0.35" />
+                            </svg>
+                            <div class="cutout-glow-circle"></div>
+                        </div>
+
+                        <!-- Cutout Portrait Image -->
+                        <div class="profile-cutout-wrap">
+                            <img src="assets/images/profile/profile-cutout.png" alt="Kalistowen Bie - Profile Photo"
+                                class="profile-image profile-cutout-img" loading="eager">
+                        </div>
+
+                        <!-- Minimal Architectural Base Line anchoring the torso cleanly -->
+                        <div class="cutout-base-line" aria-hidden="true"></div>
                     </div>
                 </div>
             </div>
@@ -90,8 +220,10 @@
     <section id="about" class="about">
         <div class="container">
             <div class="section-header">
-                <h2>About Me</h2>
-                <div class="section-subtitle">Get to know me better</div>
+                <span class="section-pill">~/about_me.sh</span>
+                <h2>Kenali Saya Lebih Dekat</h2>
+                <div class="section-divider"><span>&lt;/&gt;</span></div>
+                <div class="section-subtitle">Get to know my journey, skills, and creative passion</div>
             </div>
             <div class="about-content">
                 <div class="about-text">
@@ -103,6 +235,7 @@
                         juga estetis dan fungsional.
                     </p>
                     <div class="quote">
+                        <div class="quote-header">// stdout: philosophy.txt</div>
                         <p>"Saya memilih orang malas untuk mengerjakan tugas sulit. Karena orang malas akan menemukan
                             cara termudah untuk menyelesaikannya."</p>
                         <p class="author">— <strong>Bill Gates</strong></p>
@@ -133,8 +266,10 @@
     <section id="skills" class="skills">
         <div class="container">
             <div class="section-header">
-                <h2>My Skills</h2>
-                <div class="section-subtitle">Technologies I've been working with</div>
+                <span class="section-pill">~/tech_stack --list</span>
+                <h2>Keahlian &amp; Teknologi</h2>
+                <div class="section-divider"><span>&lt;/&gt;</span></div>
+                <div class="section-subtitle">Curated technologies and specialized tools for reliable systems</div>
             </div>
             <div class="skills-container" id="skills-container">
                 <div style="text-align:center; padding: 2rem; color: var(--text-light); width: 100%;">Loading skills...
@@ -147,8 +282,10 @@
     <section id="portfolio" class="portfolio">
         <div class="container">
             <div class="section-header">
-                <h2>My Portfolio</h2>
-                <div class="section-subtitle">Some of my recent works</div>
+                <span class="section-pill">~/selected_works/</span>
+                <h2>Karya Terpilih</h2>
+                <div class="section-divider"><span>&lt;/&gt;</span></div>
+                <div class="section-subtitle">Selected portfolio projects, security audits, and UI/UX artifacts</div>
             </div>
             <div class="portfolio-filters">
                 <button class="filter-btn active" data-filter="all">All</button>
@@ -173,14 +310,17 @@
                 <div class="swiper-button-prev"></div>
                 <div class="swiper-pagination"></div>
             </div>
+        </div>
     </section>
 
     <!-- Experience Section -->
     <section id="experience" class="experience">
         <div class="container">
             <div class="section-header">
-                <h2>Experience &amp; Education</h2>
-                <div class="section-subtitle">My journey so far</div>
+                <span class="section-pill">~/sys_history.log</span>
+                <h2>Pengalaman &amp; Pendidikan</h2>
+                <div class="section-divider"><span>&lt;/&gt;</span></div>
+                <div class="section-subtitle">Academic timeline and vocational milestones</div>
             </div>
 
             <!-- Tab Switcher -->
@@ -228,8 +368,10 @@
     <section id="contact" class="contact">
         <div class="container">
             <div class="section-header">
-                <h2>Get In Touch</h2>
-                <div class="section-subtitle">Let's work together</div>
+                <span class="section-pill">~/ping_contact.sh</span>
+                <h2>Hubungi Saya</h2>
+                <div class="section-divider"><span>&lt;/&gt;</span></div>
+                <div class="section-subtitle">Available for discussions, collaborations, and new opportunities</div>
             </div>
 
             <div class="contact-grid">
@@ -373,10 +515,10 @@
                     <div class="project-section" id="project-links-section" style="display: none;">
                         <h3><i class="fas fa-link"></i> Links</h3>
                         <div class="project-links">
-                            <a href="#" id="project-github-link" target="_blank" class="project-link">
+                            <a href="#" id="project-github-link" target="_blank" rel="noopener noreferrer" class="project-link">
                                 <i class="fab fa-github"></i> GitHub
                             </a>
-                            <a href="#" id="project-live-link" target="_blank" class="project-link">
+                            <a href="#" id="project-live-link" target="_blank" rel="noopener noreferrer" class="project-link">
                                 <i class="fas fa-external-link-alt"></i> Live Demo
                             </a>
                         </div>
@@ -386,13 +528,29 @@
         </div>
     </div>
 
-    <!-- Modal Profil -->
-    <div class="profile-modal" id="profile-modal">
+    <!-- Modal Profil (Retro Archival Portrait Dossier) -->
+    <div class="profile-modal" id="profile-modal" role="dialog" aria-modal="true" aria-label="Profile Portrait">
+        <div class="profile-modal-overlay" id="profile-modal-overlay"></div>
         <div class="profile-modal-content">
-            <span class="profile-modal-close" id="profile-modal-close">&times;</span>
+            <div class="profile-modal-header">
+                <span class="profile-modal-stamp"><i class="fas fa-terminal"></i> USR_PORTRAIT.BMP // PID:2026</span>
+                <button class="profile-modal-close" id="profile-modal-close" aria-label="Close Portrait">&times;</button>
+            </div>
             <div class="profile-modal-body">
-                <img src="assets/images/profile/myprofilfto.jpeg" alt="Kalistowen Bie - Profile Picture"
-                    class="profile-modal-image">
+                <div class="profile-modal-frame">
+                    <img src="assets/images/profile/myprofilfto.jpeg" alt="Kalistowen Bie - Profile Picture"
+                        class="profile-modal-image">
+                </div>
+            </div>
+            <div class="profile-modal-footer">
+                <div class="profile-modal-info">
+                    <h3>Kalistowen Bie</h3>
+                    <p>Mahasiswa Teknologi Informasi &bull; Cybersecurity &amp; Developer</p>
+                </div>
+                <div class="profile-modal-audio" title="Background Music Playing">
+                    <i class="fas fa-compact-disc fa-spin"></i>
+                    <span>AUDIO ON</span>
+                </div>
             </div>
         </div>
     </div>
@@ -410,19 +568,19 @@
                 <form id="cv-request-form">
                     <div class="form-group">
                         <label for="cv-name">Full Name</label>
-                        <input type="text" id="cv-name" name="name" required placeholder="Your Name">
+                        <input type="text" id="cv-name" name="name" maxlength="100" autocomplete="name" required placeholder="Your Name">
                     </div>
                     <div class="form-group">
                         <label for="cv-email">Email Address</label>
-                        <input type="email" id="cv-email" name="email" required placeholder="Your Email">
+                        <input type="email" id="cv-email" name="email" maxlength="150" autocomplete="email" required placeholder="Your Email">
                     </div>
                     <div class="form-group">
                         <label for="cv-company">Company / Organization (Optional)</label>
-                        <input type="text" id="cv-company" name="company" placeholder="Your Company">
+                        <input type="text" id="cv-company" name="company" maxlength="120" autocomplete="organization" placeholder="Your Company">
                     </div>
                     <div class="form-group">
                         <label for="cv-message">Message / Purpose</label>
-                        <textarea id="cv-message" name="message" rows="4"
+                        <textarea id="cv-message" name="message" rows="4" maxlength="1000"
                             placeholder="Briefly explain why you need access..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary btn-block">Send Request</button>
@@ -443,6 +601,46 @@
             <img class="lightbox-image" id="lightbox-image" src="" alt="">
         </div>
     </div>
+
+    <!-- Mobile Bottom Tab Bar (Fixed App-Style Bottom Navigation) -->
+    <nav class="mobile-bottom-bar" id="mobile-bottom-bar" aria-label="Mobile Navigation">
+        <a href="#home" class="bottom-tab-item active" data-tab="home">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-house"></i>
+            </div>
+            <span class="tab-label">Home</span>
+        </a>
+        <a href="#about" class="bottom-tab-item" data-tab="about">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-user"></i>
+            </div>
+            <span class="tab-label">About</span>
+        </a>
+        <a href="#skills" class="bottom-tab-item" data-tab="skills">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-code"></i>
+            </div>
+            <span class="tab-label">Skills</span>
+        </a>
+        <a href="#portfolio" class="bottom-tab-item" data-tab="portfolio">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <span class="tab-label">Portfolio</span>
+        </a>
+        <a href="#experience" class="bottom-tab-item" data-tab="experience">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <span class="tab-label">Journey</span>
+        </a>
+        <a href="#contact" class="bottom-tab-item" data-tab="contact">
+            <div class="tab-icon-wrap">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <span class="tab-label">Contact</span>
+        </a>
+    </nav>
 
     <!-- Supabase CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
