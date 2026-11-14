@@ -2667,7 +2667,7 @@ section {
 /* Header simplifies, Retro Bottom Tab Bar activates */
 @media (max-width: 768px) {
   body {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .header {
@@ -2686,27 +2686,37 @@ section {
     gap: 0;
   }
 
-  /* ── Dedicated Retro Modern Bottom Tab Bar ── */
+  /* ── Dedicated Retro Floating Bottom Tab Bar ── */
   .mobile-bottom-bar {
     display: flex;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 390px;
     z-index: 1500;
-    background: var(--glass-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 2.5px solid var(--border-ink);
-    padding: 7px 4px calc(7px + env(safe-area-inset-bottom, 0px));
-    justify-content: space-around;
+    background: var(--surface-color);
+    border: 2px solid var(--border-ink);
+    border-radius: 12px;
+    padding: 5px 6px;
+    gap: 4px;
+    justify-content: space-between;
     align-items: center;
-    box-shadow: 0 -4px 18px rgba(28, 25, 23, 0.1);
+    box-shadow: 4px 4px 0px var(--border-ink);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
   }
 
   .dark-mode .mobile-bottom-bar {
-    box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.55);
+    box-shadow: 4px 4px 0px var(--border-ink), 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  body.preloader-lock .mobile-bottom-bar,
+  body:has(.project-detail-modal.active, .profile-modal.active, .cv-request-modal.active, .image-lightbox.active) .mobile-bottom-bar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 130%);
   }
 
   .bottom-tab-item {
@@ -2718,17 +2728,20 @@ section {
     color: var(--text-light);
     flex: 1;
     min-width: 0;
-    padding: 6px 2px 4px;
-    border-radius: var(--radius-xs);
+    padding: 6px 4px 5px;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
     transition: var(--transition-fast);
     position: relative;
+    z-index: 1;
+    isolation: isolate;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
   .bottom-tab-item .tab-icon-wrap {
-    font-size: 1.15rem;
-    height: 22px;
+    font-size: 1rem;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2737,9 +2750,9 @@ section {
 
   .bottom-tab-item .tab-label {
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    margin-top: 3px;
+    margin-top: 2px;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     transition: color 0.2s ease;
@@ -2748,29 +2761,18 @@ section {
     text-overflow: ellipsis;
   }
 
-  /* Active Tab State (Vintage Stamp Indicator) */
+  /* Active Tab State (Clean Retro Pill) */
   .bottom-tab-item.active {
-    color: var(--primary-color);
+    color: #FFFDF9;
+    background: var(--primary-color);
+    border-color: var(--border-ink);
+    box-shadow: 2px 2px 0px var(--border-ink);
   }
 
-  .bottom-tab-item.active .tab-icon-wrap {
-    transform: translateY(-2px) scale(1.1);
-    color: var(--primary-color);
-  }
-
+  .bottom-tab-item.active .tab-icon-wrap,
   .bottom-tab-item.active .tab-label {
-    color: var(--primary-color);
-  }
-
-  .bottom-tab-item.active::before {
-    content: '';
-    position: absolute;
-    inset: 1px 3px;
-    background: var(--surface-color);
-    border: 1.5px solid var(--border-ink);
-    box-shadow: 1.5px 1.5px 0px var(--border-ink);
-    border-radius: var(--radius-xs);
-    z-index: -1;
+    color: #FFFDF9;
+    transform: none;
   }
 
   .bottom-tab-item:active {
@@ -3162,12 +3164,18 @@ section {
     bottom: 5.5rem;
   }
 
+  .mobile-bottom-bar {
+    width: calc(100% - 20px);
+    padding: 5px;
+    gap: 3px;
+  }
+
   .bottom-tab-item .tab-label {
-    font-size: 0.6rem;
+    font-size: 0.58rem;
   }
 
   .bottom-tab-item .tab-icon-wrap {
-    font-size: 1.05rem;
+    font-size: 0.95rem;
   }
 
   /* ── Portfolio Swiper ≤ 480px ── */
@@ -3218,11 +3226,17 @@ section {
     width: 100%;
   }
 
+  .mobile-bottom-bar {
+    width: calc(100% - 16px);
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
   .bottom-tab-item {
-    padding: 4px 1px;
+    padding: 5px 2px 4px;
   }
 
   .bottom-tab-item .tab-label {
-    font-size: 0.55rem;
+    font-size: 0.54rem;
   }
 }

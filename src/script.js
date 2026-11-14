@@ -142,6 +142,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Navigation (Desktop links & Mobile Bottom Tab Bar)
     const navLinks = document.querySelectorAll('.nav-link');
     const bottomTabItems = document.querySelectorAll('.bottom-tab-item');
+    let isProgrammaticScroll = false;
+    let scrollSpyLockTimer = null;
 
     function setActiveNavigation(targetId) {
         if (!targetId) return;
@@ -157,7 +159,9 @@ document.addEventListener('DOMContentLoaded', function () {
         bottomTabItems.forEach(tab => {
             const href = tab.getAttribute('href');
             const dataTab = tab.getAttribute('data-tab');
-            if (href === `#${targetId}` || dataTab === targetId) {
+            const sectionsAttr = tab.getAttribute('data-sections') || dataTab || '';
+            const mappedSections = sectionsAttr.split(',').map(s => s.trim()).filter(Boolean);
+            if (href === `#${targetId}` || dataTab === targetId || mappedSections.includes(targetId)) {
                 tab.classList.add('active');
             } else {
                 tab.classList.remove('active');
@@ -172,11 +176,18 @@ document.addEventListener('DOMContentLoaded', function () {
             const elementPosition = targetSection.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
+            isProgrammaticScroll = true;
+            clearTimeout(scrollSpyLockTimer);
+            setActiveNavigation(targetId);
+
             window.scrollTo({
-                top: offsetPosition,
+                top: Math.max(0, offsetPosition),
                 behavior: 'smooth'
             });
-            setActiveNavigation(targetId);
+
+            scrollSpyLockTimer = setTimeout(() => {
+                isProgrammaticScroll = false;
+            }, 850);
         }
     }
 
@@ -203,11 +214,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // Update active nav & bottom tabs on scroll (Scrollspy)
     let isScrollingScheduled = false;
     window.addEventListener('scroll', function () {
+        if (isProgrammaticScroll) {
+            isScrollingScheduled = false;
+            return;
+        }
         if (!isScrollingScheduled) {
             window.requestAnimationFrame(() => {
+                if (isProgrammaticScroll) {
+                    isScrollingScheduled = false;
+                    return;
+                }
                 let current = 'home';
                 const sections = document.querySelectorAll('section');
-                const scrollPos = window.pageYOffset + 140;
+                const scrollPos = window.scrollY + Math.min(220, window.innerHeight * 0.35);
 
                 sections.forEach(section => {
                     const sectionTop = section.offsetTop;
